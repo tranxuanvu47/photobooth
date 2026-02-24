@@ -852,31 +852,24 @@ export class CanvasEditorComponent implements OnInit, AfterViewInit, OnDestroy {
         const baseScaleY = slotHeight / (img.height || 1);
         const baseFitScale = Math.min(baseScaleX, baseScaleY);
 
-        // Apply all adjustments in single calculation (not iteratively)
-        let scaleMultiplier = 0.98; // 2% padding
-
-        // March 2026 calendar adjustments
-        if (this.frame()?.id === 'march-2026-calendar') {
-          scaleMultiplier *= 0.88;  // Overall size adjustment
-        }
+        // Apply scale reduction to fit photo better within frame
+        let scaleMultiplier = 0.85; // Reduce to 85% to fit within heart decorations
 
         // Calculate final scale in ONE pass
         let finalScaleX = baseFitScale * scaleMultiplier;
         let finalScaleY = baseFitScale * scaleMultiplier;
 
-        // Height-specific adjustment for calendar
-        if (this.frame()?.id === 'march-2026-calendar') {
-          finalScaleY *= 0.90;  // Height 10% smaller
+        // On mobile, reduce height by further 8% as requested (non-uniform scaling)
+        const isMobileLandscape = window.innerWidth > window.innerHeight && window.innerHeight < 768;
+        if (window.innerWidth < 768) {
+          finalScaleY = finalScaleY * 0.90; // Reduce height by 10%
+          finalScaleX = finalScaleX * 0.95; // Reduce width by 5%
+        } else if (isMobileLandscape) {
+          finalScaleX = finalScaleX * 0.92; // Reduce width by 5% in landscape
+          finalScaleY = finalScaleY * 0.90; // Reduce height by 5% in landscape
         }
 
-        console.log('Single-pass image scale calculation:', {
-          baseScale: baseFitScale,
-          multiplier: scaleMultiplier,
-          finalScaleX,
-          finalScaleY,
-          slot: `${slotWidth}x${slotHeight}`,
-          image: `${img.width}x${img.height}`
-        });
+        // Photo scaled down to 90% for better fit
 
         // Calculate scaled dimensions using final scales
         const scaledWidth = (img.width || 1) * finalScaleX;
@@ -886,28 +879,19 @@ export class CanvasEditorComponent implements OnInit, AfterViewInit, OnDestroy {
         const slotLeft = adjustedSlot.x * scale;
         const slotTop = adjustedSlot.y * scale;
 
-        // Center horizontally with left offset to fill transparent area
-        const leftOffset = slotWidth * 0.03; // 3% shift left
-        const centeredLeft = slotLeft + (slotWidth - scaledWidth) / 2 - leftOffset;
+        // Center image horizontally
+        const centeredLeft = slotLeft + (slotWidth - scaledWidth) / 2;
 
-        // Calculate balanced vertical position
-        const centeredTop = slotTop + (slotHeight - scaledHeight) / 2;
-        const topAlignedTop = slotTop;
-        let balancedTop = (centeredTop + topAlignedTop) / 2;
-        let centeredLeftFinal = centeredLeft;
-
-        // March 2026 calendar: shift photo up and right
-        if (this.frame()?.id === 'march-2026-calendar') {
-          balancedTop -= 100 * scale;  // Move up
-          centeredLeftFinal += 38 * scale; // Move right
-        }
+        // Position vertically: use top-aligned with 50px offset to push photo down
+        const topAlignedTop = slotTop + (80 * scale); // Add 50px offset
 
         console.log('Image positioning (native resolution):', {
           slotOriginal: { x: adjustedSlot.x, y: adjustedSlot.y, width: adjustedSlot.width, height: adjustedSlot.height },
           slotScaled: { left: slotLeft, top: slotTop, width: slotWidth, height: slotHeight },
-          imageScaled: { left: centeredLeftFinal, top: balancedTop, width: scaledWidth, height: scaledHeight },
+          imageScaled: { left: centeredLeft, top: topAlignedTop, width: scaledWidth, height: scaledHeight },
           displayScale: scale,
-          usingTransparency: !!frameTransparency
+          usingTransparency: !!frameTransparency,
+          positioning: 'top-aligned with 80px offset'
         });
 
         // Remove any existing photo in this slot
@@ -921,10 +905,10 @@ export class CanvasEditorComponent implements OnInit, AfterViewInit, OnDestroy {
 
         // Set image properties with quality-focused settings
         img.set({
-          left: centeredLeftFinal,
-          top: balancedTop,
-          scaleX: finalScaleX,  // Single-pass scale
-          scaleY: finalScaleY,  // Single-pass scale
+          left: centeredLeft,
+          top: topAlignedTop,  // Use topAlignedTop to position photo at the very top
+          scaleX: finalScaleX,  // Uniform scale to avoid distortion
+          scaleY: finalScaleY,  // Uniform scale to avoid distortion
           selectable: false,
           evented: false,
           opacity: 1,
@@ -959,7 +943,7 @@ export class CanvasEditorComponent implements OnInit, AfterViewInit, OnDestroy {
         this.photosAdded.set(true);
 
         console.log('✅ Image and clipPath configured:', {
-          imagePosition: { left: centeredLeftFinal, top: balancedTop, width: scaledWidth, height: scaledHeight },
+          imagePosition: { left: centeredLeft, top: topAlignedTop, width: scaledWidth, height: scaledHeight },
           clipPath: { left: slotLeft, top: slotTop, width: slotWidth, height: slotHeight },
           slotBounds: adjustedSlot,
           imageFitsInSlot: true,

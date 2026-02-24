@@ -143,11 +143,12 @@ export const PRESETS: Record<PresetType, Omit<LayoutConfig, 'id'>> = {
     slots: [
       {
         id: 'slot-1',
-        x: 130,   // Shifted right to avoid overlapping heart
-        y: 70,    // Moved up
-        width: 920,
-        height: 920, // Slightly smaller to clear heart shape
-        fitMode: 'fit' // Use fit mode to prevent overflow - image must stay within red box
+        // Adjusted to match narrow green box area (upper section, above calendar)
+        x: 75,    // Left edge of green box
+        y: 200,   // Lowered further (was 90, now 30px lower)
+        width: 1050,  // Width of green box (full width minus decorations)
+        height: 210,  // Narrower horizontal strip
+        fitMode: 'fill' // Fill to maximize photo within green box area
       }
     ],
     backgroundColor: '#ffffff',

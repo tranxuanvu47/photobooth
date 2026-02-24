@@ -263,7 +263,7 @@ export const FRAME_THEMES: Frame[] = [
     theme: 'seasonal',
     description: 'March 2026 calendar with heart marking the 8th',
     previewUrl: 'assets/frames/march-2026-calendar-preview.png',
-    overlayUrl: 'assets/frames/march-2026-calendar_v3.png',
+    overlayUrl: 'assets/frames/march-2026-calendar_v4.png',
     config: {
       borderWidth: 0,
       borderColor: 'transparent',

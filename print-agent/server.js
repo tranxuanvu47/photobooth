@@ -12,7 +12,7 @@ const PORT = 3000;
 
 // Configure multer for file uploads
 const storage = multer.memoryStorage();
-const upload = multer({ 
+const upload = multer({
   storage,
   limits: { fileSize: 50 * 1024 * 1024 } // 50MB max
 });
@@ -22,7 +22,7 @@ app.use((req, res, next) => {
   res.header('Access-Control-Allow-Origin', '*');
   res.header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
   res.header('Access-Control-Allow-Headers', 'Content-Type');
-  
+
   if (req.method === 'OPTIONS') {
     return res.sendStatus(200);
   }
@@ -49,13 +49,13 @@ const TEMP_DIR = path.join(__dirname, 'temp');
 async function getAvailablePrinters() {
   try {
     const platform = process.platform;
-    
+
     if (platform === 'win32') {
       // Windows: Use PowerShell
       const { stdout } = await execAsync('powershell Get-Printer | Select-Object Name | ConvertTo-Json');
       const printers = JSON.parse(stdout);
-      return Array.isArray(printers) 
-        ? printers.map(p => p.Name) 
+      return Array.isArray(printers)
+        ? printers.map(p => p.Name)
         : [printers.Name];
     } else if (platform === 'darwin') {
       // macOS: Use lpstat
@@ -77,20 +77,20 @@ async function getAvailablePrinters() {
  */
 async function printFile(filePath, printerName, copies = 1, paperSize = '4x6', orientation = 'portrait') {
   const platform = process.platform;
-  
+
   try {
     if (platform === 'win32') {
       // Windows: Use rundll32 for printing
       // Note: Paper size should be configured in printer properties beforehand
       // For Canon Selphy CP, ensure printer is set to 4x6 inches in Windows settings
-      const command = printerName 
+      const command = printerName
         ? `rundll32.exe C:\\WINDOWS\\system32\\shimgvw.dll,ImageView_PrintTo /pt "${filePath}" "${printerName}"`
         : `rundll32.exe C:\\WINDOWS\\system32\\shimgvw.dll,ImageView_PrintTo /pt "${filePath}"`;
-      
+
       console.log(`Printing to: ${printerName || 'Default Printer'}`);
       console.log(`Paper Size: ${paperSize}, Orientation: ${orientation}`);
       console.log(`Copies: ${copies}`);
-      
+
       for (let i = 0; i < copies; i++) {
         await execAsync(command);
         // Small delay between copies to prevent queue issues
@@ -114,7 +114,7 @@ async function printFile(filePath, printerName, copies = 1, paperSize = '4x6', o
       const command = `lpr ${printerArg} ${paperSizeArg} ${orientationArg} -# ${copies} "${filePath}"`;
       await execAsync(command);
     }
-    
+
     return true;
   } catch (err) {
     console.error('Print failed:', err);
@@ -146,7 +146,7 @@ app.get('/status', async (req, res) => {
  */
 app.post('/print', upload.single('image'), async (req, res) => {
   let tempFilePath = null;
-  
+
   try {
     if (!req.file) {
       return res.status(400).json({ error: 'No image file provided' });
@@ -164,7 +164,7 @@ app.post('/print', upload.single('image'), async (req, res) => {
     const timestamp = Date.now();
     const ext = path.extname(req.file.originalname) || '.jpg';
     tempFilePath = path.join(TEMP_DIR, `print-${timestamp}${ext}`);
-    
+
     await fs.writeFile(tempFilePath, req.file.buffer);
 
     // Print the file with paper size and orientation
@@ -186,7 +186,7 @@ app.post('/print', upload.single('image'), async (req, res) => {
     });
   } catch (err) {
     console.error('Print error:', err);
-    
+
     // Clean up on error
     if (tempFilePath) {
       try {
@@ -223,7 +223,7 @@ app.listen(PORT, () => {
 ║                                                        ║
 ╚════════════════════════════════════════════════════════╝
   `);
-  
+
   // Log available printers on startup
   getAvailablePrinters().then(printers => {
     if (printers.length > 0) {
@@ -241,7 +241,7 @@ app.listen(PORT, () => {
 // Graceful shutdown
 process.on('SIGTERM', async () => {
   console.log('Shutting down print agent...');
-  
+
   // Clean up temp directory
   try {
     const files = await fs.readdir(TEMP_DIR);
@@ -251,7 +251,7 @@ process.on('SIGTERM', async () => {
   } catch (err) {
     console.error('Cleanup error:', err);
   }
-  
+
   process.exit(0);
 });
 
