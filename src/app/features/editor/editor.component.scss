@@ -264,10 +264,17 @@
     // object-fit: cover;
   }
 
-  .rotate-camera-btn {
+  .camera-controls-overlay {
     position: absolute;
     top: var(--spacing-md);
     right: var(--spacing-md);
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    z-index: 10;
+  }
+
+  .rotate-camera-btn {
     width: 48px;
     height: 48px;
     border-radius: 50%;
@@ -278,8 +285,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    z-index: 10;
     transition: all 0.2s ease;
+    flex-shrink: 0;
 
     &:hover {
       background: rgba(0, 0, 0, 0.8);
@@ -294,6 +301,38 @@
     svg {
       width: 24px;
       height: 24px;
+    }
+  }
+
+  .camera-select-btn {
+    height: 48px;
+    padding: 0 var(--spacing-md);
+    border-radius: 24px;
+    background: rgba(0, 0, 0, 0.6);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    color: white;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    max-width: 180px;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+
+    &:hover {
+      background: rgba(0, 0, 0, 0.8);
+      border-color: white;
+    }
+
+    &:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 2px rgba(251, 191, 202, 0.35);
+    }
+
+    option {
+      background: #1a1a1a;
+      color: white;
     }
   }
 }
@@ -825,15 +864,23 @@
         height: 100% !important;
         aspect-ratio: 4/3;
         object-fit: cover;
-        transform: scaleX(-1); // Mirror horizontally only (no vertical flip)
+        transform: unset; // Mirror handled dynamically via [style.transform] in template
         max-width: none;
       }
 
-      .rotate-camera-btn {
+      .camera-controls-overlay {
         position: absolute;
         top: var(--spacing-md);
-        right: var(--spacing-md);
-        z-index: 25;
+        // Move to LEFT side in landscape so it never overlaps the right black panel,
+        // and stays fully within the video area
+        left: var(--spacing-md);
+        right: auto;
+        z-index: 30;
+        flex-wrap: nowrap;
+      }
+
+      .rotate-camera-btn {
+        position: static;
         display: flex;
       }
     }

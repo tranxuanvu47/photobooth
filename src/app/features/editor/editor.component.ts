@@ -39,6 +39,9 @@ export class EditorComponent implements AfterViewInit, OnDestroy {
   readonly isProcessing = signal<boolean>(false);
   readonly isMobile = signal<boolean>(false);
   readonly cameraRotation = signal<number>(0); // 0, 90, 180, 270
+  readonly availableCameras = signal<MediaDeviceInfo[]>([]);
+  readonly selectedCameraId = signal<string>('');
+  readonly isFrontCamera = signal<boolean>(true); // front camera is mirrored, back camera is not
 
   // Camera and capture state
   readonly isCapturing = signal<boolean>(false);
@@ -56,12 +59,13 @@ export class EditorComponent implements AfterViewInit, OnDestroy {
 
   private stream: MediaStream | null = null;
   private countdownInterval: any = null;
+  private isEnumeratingCameras = false;
 
   // Computed transform for video element (Rotate + Mirror)
   get videoTransform(): string {
-    // scaleX(-1) creates the mirror effect (moving left moves left on screen)
-    // combined with rotation
-    return `rotate(${this.cameraRotation()}deg) scaleX(-1)`;
+    // Only mirror for front camera (user-facing), back camera shows natural image
+    const mirror = this.isFrontCamera() ? ' scaleX(-1)' : '';
+    return `rotate(${this.cameraRotation()}deg)${mirror}`;
   }
 
 
@@ -100,6 +104,30 @@ export class EditorComponent implements AfterViewInit, OnDestroy {
     const next = (current + 90) % 360;
     console.log('🔄 Camera rotation changed to:', next, 'degrees');
     this.cameraRotation.set(next);
+  }
+
+  async onCameraChange(event: Event): Promise<void> {
+    const select = event.target as HTMLSelectElement;
+    const deviceId = select.value;
+    if (deviceId && deviceId !== this.selectedCameraId()) {
+      this.selectedCameraId.set(deviceId);
+      await this.startCamera(deviceId);
+    }
+  }
+
+  private async enumerateCameras(): Promise<void> {
+    if (this.isEnumeratingCameras) return;
+    this.isEnumeratingCameras = true;
+    try {
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const cameras = devices.filter(d => d.kind === 'videoinput');
+      this.availableCameras.set(cameras);
+      console.log('📷 Available cameras:', cameras.map(c => c.label || c.deviceId));
+    } catch (err) {
+      console.error('Failed to enumerate cameras:', err);
+    } finally {
+      this.isEnumeratingCameras = false;
+    }
   }
 
   // Auto-download is enabled by default now
@@ -266,29 +294,49 @@ export class EditorComponent implements AfterViewInit, OnDestroy {
     }
   }
 
-  private async startCamera(): Promise<void> {
+  private async startCamera(deviceId?: string): Promise<void> {
     this.stopCamera();
 
     try {
-      const constraints: MediaStreamConstraints = {
-        video: {
-          facingMode: 'user',
-          width: { ideal: 3840 },
-          height: { ideal: 2160 }
-        },
-        audio: false
-      };
+      let videoConstraints: MediaTrackConstraints;
 
-      if (this.isMobile()) {
-        constraints.video = {
+      if (deviceId) {
+        // Specific camera selected
+        videoConstraints = {
+          deviceId: { exact: deviceId },
+          width: { ideal: this.isMobile() ? 1920 : 3840 },
+          height: { ideal: this.isMobile() ? 1080 : 2160 }
+        };
+      } else if (this.isMobile()) {
+        videoConstraints = {
           facingMode: 'user',
-          // Default to whatever the camera provides, we will rotate it manually
           width: { ideal: 1920 },
           height: { ideal: 1080 }
         };
+      } else {
+        videoConstraints = {
+          facingMode: 'user',
+          width: { ideal: 3840 },
+          height: { ideal: 2160 }
+        };
       }
 
-      this.stream = await navigator.mediaDevices.getUserMedia(constraints);
+      this.stream = await navigator.mediaDevices.getUserMedia({
+        video: videoConstraints,
+        audio: false
+      });
+
+      // Track which camera is active and detect facing mode
+      const activeTrack = this.stream.getVideoTracks()[0];
+      const trackSettings = activeTrack?.getSettings();
+      const activeDeviceId = trackSettings?.deviceId ?? '';
+      this.selectedCameraId.set(activeDeviceId);
+
+      // Detect if this is a front or back camera
+      // facingMode 'user' = front camera (needs mirror), 'environment' = back camera (no mirror)
+      const facingMode = trackSettings?.facingMode ?? 'user';
+      this.isFrontCamera.set(facingMode !== 'environment');
+      console.log('📷 Camera facing mode:', facingMode, '| Mirror:', facingMode !== 'environment');
 
       if (this.videoElement) {
         const video = this.videoElement.nativeElement;
@@ -298,9 +346,11 @@ export class EditorComponent implements AfterViewInit, OnDestroy {
           console.log('Camera started successfully');
         };
       }
+
+      // Enumerate cameras AFTER first getUserMedia grants permission (labels become available)
+      await this.enumerateCameras();
     } catch (err) {
       console.error('Camera error:', err);
-      // alert('Failed to access camera. Please allow camera permissions and refresh the page.');
       // Suppress alert on restart to avoid spamming
     }
   }
@@ -471,6 +521,11 @@ export class EditorComponent implements AfterViewInit, OnDestroy {
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
 
+      // For front camera: the video is CSS-mirrored for preview but the raw stream is not.
+      // We need to flip the captured image horizontally to match what the user sees in preview.
+      // For back camera: no mirroring needed - capture as-is.
+      const shouldMirrorCapture = this.isFrontCamera();
+
       if (rotate90) {
         // Rotation Logic:
         // 1. Move origin to center of destination canvas
@@ -479,11 +534,19 @@ export class EditorComponent implements AfterViewInit, OnDestroy {
         // 2. Rotate 90 degrees
         ctx.rotate(90 * Math.PI / 180);
 
-        // 3. Draw image centered. 
-        // We draw the CROPPED region from video to the centered rect
-        // Dest rect is -sourceW/2, -sourceH/2, sourceW, sourceH
+        // 3. Mirror horizontally if front camera
+        if (shouldMirrorCapture) {
+          ctx.scale(-1, 1);
+        }
+
+        // 4. Draw image centered.
         ctx.drawImage(video, sourceX, sourceY, sourceW, sourceH, -sourceW / 2, -sourceH / 2, sourceW, sourceH);
       } else {
+        if (shouldMirrorCapture) {
+          // Flip canvas horizontally for front camera to match the mirrored preview
+          ctx.translate(canvas.width, 0);
+          ctx.scale(-1, 1);
+        }
         // Draw video to canvas (full size on desktop, cropped on mobile)
         ctx.drawImage(video, sourceX, sourceY, sourceW, sourceH, 0, 0, sourceW, sourceH);
       }

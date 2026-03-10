@@ -25,13 +25,22 @@
           <video #video autoplay playsinline muted [style.transform]="videoTransform"></video>
 
 
-          <!-- Rotate Camera Button -->
-          <button class="rotate-camera-btn" (click)="rotateCamera()" title="Rotate Camera">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M23 4v6h-6"></path>
-              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
-            </svg>
-          </button>
+          <!-- Camera Controls: Rotate + Select -->
+          <div class="camera-controls-overlay">
+            <button class="rotate-camera-btn" (click)="rotateCamera()" title="Rotate Camera">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M23 4v6h-6"></path>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+              </svg>
+            </button>
+
+            <select *ngIf="availableCameras().length > 1" class="camera-select-btn" [value]="selectedCameraId()"
+              (change)="onCameraChange($event)" title="Select Camera">
+              <option *ngFor="let cam of availableCameras()" [value]="cam.deviceId">
+                {{ cam.label || 'Camera ' + (availableCameras().indexOf(cam) + 1) }}
+              </option>
+            </select>
+          </div>
 
           <!-- Canvas Preview removed - showing camera preview only -->
 
