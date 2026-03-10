@@ -111,8 +111,8 @@ export class ExportService {
         if (navigator.canShare({ files: [file] })) {
           await navigator.share({
             files: [file],
-            title: 'Photo Booth',
-            text: 'Check out my photo booth creation!'
+            title: 'Hoàng ❤️ Thư Wedding Photo Booth',
+            text: 'Check out our Hoàng & Thư wedding photo booth creation!'
           });
           return true;
         }

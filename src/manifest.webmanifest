@@ -1,6 +1,6 @@
 {
-  "name": "Wedding Photo Booth",
-  "short_name": "Photo Booth",
+  "name": "Hoàng & Thư Wedding Photo Booth",
+  "short_name": "Hoàng & Thư",
   "theme_color": "#fbbfca",
   "background_color": "#ffffff",
   "display": "standalone",
@@ -49,4 +49,3 @@
     }
   ]
 }
-

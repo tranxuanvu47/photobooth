@@ -50,7 +50,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #1a1a1a;
+  background: #2d1a20;
   overflow: hidden;
   position: relative;
 }
@@ -160,13 +160,13 @@
   align-items: center;
   justify-content: center;
   gap: var(--spacing-md);
-  background: linear-gradient(135deg, rgba(20, 20, 25, 0.95) 0%, rgba(30, 28, 40, 0.92) 100%);
+  background: linear-gradient(135deg, rgba(253, 238, 243, 0.95) 0%, rgba(248, 220, 228, 0.95) 100%);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
   padding: var(--spacing-sm) var(--spacing-lg);
   border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(245, 167, 187, 0.4);
+  box-shadow: 0 4px 24px rgba(200, 100, 130, 0.15);
   width: 100%;
 }
 
@@ -180,7 +180,7 @@
   display: flex;
   align-items: center;
   gap: var(--spacing-xs);
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--text-primary);
   font-weight: 500;
   font-size: 0.875rem;
   white-space: nowrap;
@@ -450,29 +450,29 @@
 }
 
 .capture-hint {
-  color: rgba(255, 255, 255, 0.95);
+  color: rgba(255, 255, 255, 0.98);
   font-size: 1.125rem;
-  font-weight: 600;
-  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  font-weight: 700;
+  text-shadow: 0 2px 8px rgba(90, 30, 50, 0.4);
   margin: 0;
   letter-spacing: 0.02em;
 
   kbd {
-    background: rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 0.25);
     padding: var(--spacing-xs) var(--spacing-sm);
     border-radius: 8px;
     font-family: inherit;
     font-weight: 600;
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   }
 }
 
 .capture-info {
-  color: rgba(255, 255, 255, 0.85);
+  color: rgba(255, 255, 255, 0.9);
   font-size: 0.9375rem;
   font-weight: 500;
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+  text-shadow: 0 2px 6px rgba(90, 30, 50, 0.35);
   margin: 0;
 }
 
@@ -503,15 +503,13 @@
 .countdown-circle {
   width: 100%;
   height: 100%;
-  border-radius: 50%; // Already round
-  background: rgba(255, 179, 71, 0.9); // Pastel Orange
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f5a7bb 0%, #e8849e 100%);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-  border: 3px solid #fff; // Cleaning up border
-
-  // Remove complex animations and gradients
+  box-shadow: 0 4px 16px rgba(232, 132, 158, 0.5);
+  border: 3px solid rgba(255, 255, 255, 0.8);
   animation: none;
 
   &::before {
@@ -532,26 +530,27 @@
   top: var(--spacing-xl);
   left: 50%;
   transform: translateX(-50%);
-  background: linear-gradient(135deg, rgba(25, 23, 35, 0.95) 0%, rgba(35, 30, 45, 0.9) 100%);
+  background: linear-gradient(135deg, rgba(253, 238, 243, 0.97) 0%, rgba(248, 204, 218, 0.95) 100%);
   padding: var(--spacing-md) var(--spacing-xxl);
   border-radius: 999px;
   min-width: 320px;
   text-align: center;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(245, 167, 187, 0.5);
+  box-shadow: 0 8px 32px rgba(200, 100, 130, 0.2);
+  backdrop-filter: blur(12px);
 }
 
 .progress-text {
-  color: rgba(255, 255, 255, 0.95);
-  font-weight: 600;
+  color: var(--text-primary);
+  font-weight: 700;
   margin-bottom: var(--spacing-sm);
-  font-size: 1.125rem;
+  font-size: 1.075rem;
   letter-spacing: 0.02em;
 }
 
 .progress-bar {
   height: 8px;
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(245, 167, 187, 0.2);
   border-radius: var(--radius-full);
   overflow: hidden;
 }
@@ -891,15 +890,15 @@
       bottom: auto;
       top: auto;
       transform: none;
-      width: 180px; // Increased width for text visibility
+      width: 180px;
       height: 100%;
       padding: var(--spacing-sm);
-      justify-content: center; // Center vertically
-      align-items: center; // Center horizontally
-      gap: var(--spacing-md); // Spacing between button and countdown
-      background: black;
+      justify-content: center;
+      align-items: center;
+      gap: var(--spacing-md);
+      background: #2d1a20;
       flex-shrink: 0;
-      border-left: 1px solid rgba(255, 255, 255, 0.1);
+      border-left: 1px solid rgba(245, 167, 187, 0.2);
       z-index: 20;
     }
 
