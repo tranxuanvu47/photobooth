@@ -258,11 +258,11 @@ export const FRAME_THEMES: Frame[] = [
     }
   },
   {
-    id: 'march-2026-calendar',
+    id: 'april-2026-calendar',
     name: 'April 2026 Calendar',
     theme: 'seasonal',
     description: 'April 2026 calendar with heart marking',
-    previewUrl: 'assets/frames/march-2026-calendar-preview.png',
+    previewUrl: 'assets/frames/april-2026-calendar-preview.png',
     overlayUrl: 'assets/frames/april-2026-calendar_v5.png',
     config: {
       borderWidth: 0,

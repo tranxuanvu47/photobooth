@@ -76,7 +76,7 @@ export class EditorComponent implements AfterViewInit, OnDestroy {
 
     // Auto-select frame for calendar-polaroid layout (only 1 image in 1 frame)
     if (layout.preset === 'calendar-polaroid') {
-      const calendarFrame = FRAME_THEMES.find(f => f.id === 'march-2026-calendar');
+      const calendarFrame = FRAME_THEMES.find(f => f.id === 'april-2026-calendar');
       if (calendarFrame) {
         this.selectedFrame.set(calendarFrame);
         this.editorState.setFrame(calendarFrame);
